@@ -9,6 +9,7 @@
 
 #include "gdc/labels.h"
 #include "gdc/text.h"
+#include "paths.h"
 
 using namespace gdc;
 namespace fs = std::filesystem;
@@ -47,12 +48,6 @@ std::vector<std::byte> archive() {
   entry(1, a_off, 7, 7, 0, 0);
   entry(3, 0, 7, 6, 1, 5);
   return d;
-}
-
-fs::path game_dir() {
-  if (const char* d = std::getenv("GD_DIR")) return d;
-  if (const char* h = std::getenv("HOME")) return fs::path(h) / ".local/share/Steam/steamapps/common/Grim Dawn";
-  return {};
 }
 
 }  // namespace

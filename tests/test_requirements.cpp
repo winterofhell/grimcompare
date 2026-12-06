@@ -11,6 +11,7 @@
 #include "gdc/requirements.h"
 #include "gdc/score.h"
 #include "gdc/tooltip.h"
+#include "paths.h"
 
 using namespace gdc;
 namespace fs = std::filesystem;
@@ -18,7 +19,7 @@ namespace fs = std::filesystem;
 namespace {
 
 snap::Snapshot load(const char* name) {
-  std::ifstream f(fs::path(GDC_SOURCE_DIR) / "tests/fixtures/snapshots" / name);
+  std::ifstream f(source_dir() / "tests/fixtures/snapshots" / name);
   REQUIRE(f.good());
   std::stringstream ss;
   ss << f.rdbuf();
@@ -26,7 +27,7 @@ snap::Snapshot load(const char* name) {
 }
 
 score::Preset preset() {
-  std::ifstream f(fs::path(GDC_SOURCE_DIR) / "presets/plague-garden.toml");
+  std::ifstream f(source_dir() / "presets/plague-garden.toml");
   REQUIRE(f.good());
   std::stringstream ss;
   ss << f.rdbuf();

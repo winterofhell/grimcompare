@@ -610,7 +610,7 @@ TEST_CASE("score: a devotion proc's enemy damage reduction counts at its uptime 
   const auto res = score::compare(before, s, score::main_skills(s, p, db), p, db);
   // The rest is its Confusion (offensiveConfusionMin 1.8 s) as proc crowd control.
   const auto dr = std::find_if(res.contributions.begin(), res.contributions.end(),
-                               [](const score::Contribution& c) { return c.label == "Enemy damage reduction"; });
+                               [](const score::Contribution& x) { return x.label == "Enemy damage reduction"; });
   REQUIRE(dr != res.contributions.end());
   CHECK(dr->points == doctest::Approx(100 * std::log(1 / 0.89)));
 }

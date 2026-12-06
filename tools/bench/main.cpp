@@ -11,6 +11,7 @@
 #include <string>
 #include <vector>
 
+#include "detect.h"
 #include "gdc/score.h"
 #include "gdc/text.h"
 #include "gdc/tooltip.h"
@@ -92,9 +93,7 @@ int main(int argc, char** argv) {
     return 2;
   }
   try {
-    fs::path gd;
-    if (const char* d = std::getenv("GD_DIR")) gd = d;
-    else if (const char* h = std::getenv("HOME")) gd = fs::path(h) / ".local/share/Steam/steamapps/common/Grim Dawn";
+    const fs::path gd = setup::dev_game_dir();
     const arz::Database db = arz::Database::open_game(gd);
     const text::Table text = text::Table::open_game(gd);
     const Labels labels(&db, &text);

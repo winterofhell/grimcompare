@@ -18,6 +18,7 @@
 #include "gdc/attribute_names.h"
 #include "gdc/text.h"
 #include "gdc/tooltip.h"
+#include "paths.h"
 
 using namespace gdc;
 using namespace gdc::test;
@@ -25,11 +26,6 @@ using namespace gdc::test;
 namespace {
 
 constexpr double kTolerance = 1e-9;
-
-fs::path game_dir() {
-  if (const char* d = std::getenv("GD_DIR")) return d;
-  return fs::path(std::getenv("HOME")) / ".local/share/Steam/steamapps/common/Grim Dawn";
-}
 
 // Item::GetItemType of what a location holds (as test_symmetry.cpp).
 int item_type(const snap::Item& it, int location, const arz::Database& db) {
@@ -114,10 +110,10 @@ std::string outputs(const arz::Database& db, const Labels& labels) {
   std::string out;
   // Fixtures, each with the preset test_symmetry.cpp gives it.
   std::vector<std::pair<std::string, snap::Snapshot>> fx;
-  for (const auto& e : fs::directory_iterator(fs::path(GDC_SOURCE_DIR) / "tests/fixtures/snapshots"))
+  for (const auto& e : fs::directory_iterator(source_dir() / "tests/fixtures/snapshots"))
     if (e.path().extension() == ".json") fx.push_back({e.path().filename().string(), snap::from_json(read(e.path()))});
   std::sort(fx.begin(), fx.end(), [](const auto& a, const auto& b) { return a.first < b.first; });
-  const score::Preset garden = parse_preset(read(fs::path(GDC_SOURCE_DIR) / "presets/plague-garden.toml"));
+  const score::Preset garden = parse_preset(read(source_dir() / "presets/plague-garden.toml"));
   const score::Preset defaults;
   for (const auto& [name, s] : fx) {
     const score::Preset& preset = name.find("-wp") != std::string::npos ? garden : defaults;
@@ -135,7 +131,7 @@ std::string outputs(const arz::Database& db, const Labels& labels) {
   }
   // Catalog builds on their synthetic character (test_catalog.cpp), balanced playstyle.
   std::string error;
-  const auto catalog = setup::load_catalog(read(fs::path(GDC_SOURCE_DIR) / "catalog/builds.toml"), error);
+  const auto catalog = setup::load_catalog(read(source_dir() / "catalog/builds.toml"), error);
   REQUIRE_MESSAGE(catalog, error);
   const auto items = synthetic_items();
   for (const auto& e : *catalog) {
@@ -184,13 +180,13 @@ TEST_CASE("golden: tooltip scores and Shift text unchanged (installed game; skip
   const auto text = text::Table::open_game(game_dir());
   const Labels labels(db, &text);
   const std::string out = outputs(*db, labels);
-  if (const char* w = std::getenv("GDC_GOLDEN_WRITE")) {
-    std::ofstream(w, std::ios::binary) << out;
-    MESSAGE("wrote " << w);
+  if (const auto w = setup::env("GDC_GOLDEN_WRITE")) {
+    std::ofstream(setup::u8path(*w), std::ios::binary) << out;
+    MESSAGE("wrote " << *w);
     return;
   }
-  const char* g = std::getenv("GDC_GOLDEN");
-  const fs::path golden = g ? fs::path(g) : fs::path(GDC_SOURCE_DIR) / "tests/golden/tooltip.golden";
+  const auto g = setup::env("GDC_GOLDEN");
+  const fs::path golden = g ? setup::u8path(*g) : source_dir() / "tests/golden/tooltip.golden";
   if (!fs::exists(golden)) {
     MESSAGE(golden.string() << " not found; skipped");
     return;

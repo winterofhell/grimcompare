@@ -40,6 +40,39 @@
         "CMAKE_BUILD_TYPE": "Release",
         "CMAKE_MSVC_RUNTIME_LIBRARY": "MultiThreaded"
       }
+    },
+    {
+      "name": "win",
+      "displayName": "Windows: core, setup, tools, tests (clang-cl, static CRT)",
+      "binaryDir": "${sourceDir}/build/win",
+      "generator": "Ninja",
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Windows"
+      },
+      "cacheVariables": {
+        "CMAKE_C_COMPILER": "clang-cl",
+        "CMAKE_CXX_COMPILER": "clang-cl",
+        "CMAKE_BUILD_TYPE": "RelWithDebInfo",
+        "CMAKE_MSVC_RUNTIME_LIBRARY": "MultiThreaded"
+      }
+    },
+    {
+      "name": "win-adapter",
+      "displayName": "Windows: adapter (.asi) with clang-cl",
+      "binaryDir": "${sourceDir}/build/win-adapter",
+      "generator": "Ninja",
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Windows"
+      },
+      "cacheVariables": {
+        "CMAKE_C_COMPILER": "clang-cl",
+        "CMAKE_CXX_COMPILER": "clang-cl",
+        "CMAKE_BUILD_TYPE": "RelWithDebInfo"
+      }
     }
   ],
   "buildPresets": [
@@ -49,7 +82,10 @@
     },
     {
       "name": "adapter",
-      "configurePreset": "adapter"
+      "configurePreset": "adapter",
+      "targets": [
+        "gdcompare"
+      ]
     },
     {
       "name": "setup-linux",
@@ -64,12 +100,30 @@
       "targets": [
         "gdcompare-setup"
       ]
+    },
+    {
+      "name": "win",
+      "configurePreset": "win"
+    },
+    {
+      "name": "win-adapter",
+      "configurePreset": "win-adapter",
+      "targets": [
+        "gdcompare"
+      ]
     }
   ],
   "testPresets": [
     {
       "name": "core",
       "configurePreset": "core",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "win",
+      "configurePreset": "win",
       "output": {
         "outputOnFailure": true
       }
@@ -129,6 +183,36 @@
         {
           "type": "build",
           "name": "setup-win"
+        }
+      ]
+    },
+    {
+      "name": "win",
+      "steps": [
+        {
+          "type": "configure",
+          "name": "win"
+        },
+        {
+          "type": "build",
+          "name": "win"
+        },
+        {
+          "type": "test",
+          "name": "win"
+        }
+      ]
+    },
+    {
+      "name": "win-adapter",
+      "steps": [
+        {
+          "type": "configure",
+          "name": "win-adapter"
+        },
+        {
+          "type": "build",
+          "name": "win-adapter"
         }
       ]
     }

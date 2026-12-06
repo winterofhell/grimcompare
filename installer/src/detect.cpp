@@ -111,6 +111,12 @@ std::vector<Game> find_games() {
   return out;
 }
 
+fs::path dev_game_dir() {
+  if (const auto d = env("GD_DIR")) return u8path(*d);
+  const auto games = find_games();
+  return games.empty() ? fs::path() : games.front().root;
+}
+
 std::vector<std::string> run_folders(const fs::path& root) {
   std::vector<std::string> out;
   for (const char* sub : {"x64", "compat"})

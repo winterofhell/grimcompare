@@ -6,6 +6,7 @@
 #include <string>
 
 #include "gdc/snapshot.h"
+#include "paths.h"
 
 using namespace gdc::snap;
 
@@ -277,7 +278,7 @@ TEST_CASE("snapshot JSON: item-granted skills with their item id (schema 6), key
 }
 
 TEST_CASE("recycle: default values, capacity and spare order kept") {
-  std::ifstream f(std::string(GDC_SOURCE_DIR) + "/tests/fixtures/snapshots/lvl96-phase21-axe-hover.json");
+  std::ifstream f(source_dir() / "tests/fixtures/snapshots/lvl96-phase21-axe-hover.json");
   REQUIRE(f.good());
   const Snapshot orig = from_json(std::string(std::istreambuf_iterator<char>(f), {}));
   REQUIRE(!orig.skills.empty());

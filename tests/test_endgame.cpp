@@ -25,9 +25,6 @@ constexpr const char* kVines = "records/skills/playerclass06/graspingvines1.dbr"
 constexpr const char* kPox = "records/skills/playerclass03/pox1.dbr";
 constexpr const char* kEye = "records/skills/playerclass03/evileye1.dbr";
 constexpr const char* kCurse = "records/skills/playerclass03/curse1.dbr";
-constexpr const char* kBloom = "records/skills/itemskillsgdx3/legendary/conjurelivingbloom.dbr";
-constexpr const char* kSeed = "records/skills/itemskillsgdx3/pets/petskill_livingplant_venomousseed.dbr";
-constexpr const char* kBud = "records/skills/itemskillsgdx3/pets/petskill_livingplant_poisonbloom.dbr";
 constexpr int kPhysical = 2, kPoison = 7, kVitality = 9;  // CombatAttributeType: Physical, Poison (Acid), Life
 
 snap::Item worn(int location, const char* record, const char* set = "") {

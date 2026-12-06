@@ -4,13 +4,19 @@
 #include <doctest/doctest.h>
 
 #include <fcntl.h>
+#ifdef _WIN32
+#include <io.h>
+#include <share.h>
+#else
 #include <unistd.h>
+#endif
 
 #include <algorithm>
 #include <array>
 #include <cstdio>
 #include <fstream>
 #include <iostream>
+#include <random>
 #include <set>
 #include <sstream>
 
@@ -23,6 +29,7 @@
 #include "saves.h"
 #include "sha256.h"
 #include "steam.h"
+#include "paths.h"
 
 using namespace setup;
 namespace fs = std::filesystem;
@@ -48,7 +55,7 @@ struct TempDir {
   fs::path path;
   explicit TempDir(std::string_view name) {
     static int n = 0;
-    path = fs::temp_directory_path() / ("gdc-setup-" + std::to_string(getpid()) + "-" + std::to_string(++n) + "-" + std::string(name));
+    path = fs::temp_directory_path() / ("gdc-setup-" + std::to_string(std::random_device{}()) + "-" + std::to_string(++n) + "-" + std::string(name));
     fs::remove_all(path);
     fs::create_directories(path);
   }
@@ -123,8 +130,13 @@ TEST_CASE("setup: vdf") {
   CHECK(launch_options(parse_vdf(R"("a" { "b" )")) == std::nullopt);  // truncated: no crash
 
   TempDir d("steam");
-  put(d.path / "steamapps/libraryfolders.vdf", R"("libraryfolders" { "0" { "path" ")" + d.path.string() + R"(" }
-      "1" { "path" ")" + (d.path / "lib2").string() + R"(" } })");
+  auto vdf_path = [](const fs::path& p) {  // backslashes escaped, as Steam writes them
+    std::string s;
+    for (const char c : u8string(p)) s += c == '\\' ? std::string("\\\\") : std::string(1, c);
+    return s;
+  };
+  put(d.path / "steamapps/libraryfolders.vdf", R"("libraryfolders" { "0" { "path" ")" + vdf_path(d.path) + R"(" }
+      "1" { "path" ")" + vdf_path(d.path / "lib2") + R"(" } })");
   fs::create_directories(d.path / "lib2");
   const auto libs = steam_libraries(d.path);
   REQUIRE(libs.size() == 2);  // the root once, the second library
@@ -248,9 +260,7 @@ TEST_CASE("setup: save header") {
 }
 
 TEST_CASE("setup: the real saves decode (local saves; skips if absent)") {
-  const char* h = std::getenv("HOME");
-  if (!h) return;
-  const auto chars = find_characters(save_roots({fs::path(h) / ".local/share/Steam"}, {}));
+  const auto chars = find_characters(save_roots(steam_roots(), {}));
   if (chars.empty()) return;
   bool found = false;
   for (const auto& c : chars) {
@@ -305,7 +315,7 @@ TEST_CASE("setup: preset_stem, with_binding, toml_string") {
 namespace {
 std::vector<Entry> catalog() {
   std::string error;
-  auto c = load_catalog(slurp(fs::path(GDC_SOURCE_DIR) / "catalog/builds.toml"), error);
+  auto c = load_catalog(slurp(source_dir() / "catalog/builds.toml"), error);
   REQUIRE_MESSAGE(c, error);
   return *c;
 }
@@ -402,9 +412,9 @@ struct Fake {
     src = tmp.path / "payload";
     ship("GDCompare.asi", "asi v1");
     ship("dinput8.dll", fake_dll(0x8664, "Ultimate-ASI-Loader-x64", "9.7.4"));
-    ship("dinput8.ini", slurp(fs::path(GDC_SOURCE_DIR) / "adapter/ual/dinput8.ini"));
-    ship("GDCompare.preset.toml", slurp(fs::path(GDC_SOURCE_DIR) / "presets/default.toml"));
-    ship("GDCompare.presets/pet.toml", slurp(fs::path(GDC_SOURCE_DIR) / "presets/pet.toml"));
+    ship("dinput8.ini", slurp(source_dir() / "adapter/ual/dinput8.ini"));
+    ship("GDCompare.preset.toml", slurp(source_dir() / "presets/default.toml"));
+    ship("GDCompare.presets/pet.toml", slurp(source_dir() / "presets/pet.toml"));
   }
   void ship(const std::string& name, std::string_view text) {
     put(src / name, text);
@@ -428,7 +438,7 @@ struct Fake {
 
 bool game_closed() {
   const auto r = game_running();
-  if (!r || *r) MESSAGE("Grim Dawn is running (or /proc is unreadable): install apply tests skipped");
+  if (!r || *r) MESSAGE("Grim Dawn is running (or could not be checked): install apply tests skipped");
   return r && !*r;
 }
 
@@ -510,7 +520,7 @@ TEST_CASE("setup: edited presets are kept; broken ones are backed up and replace
 TEST_CASE("setup: a preset no longer shipped is removed only while unchanged") {
   if (!game_closed()) return;
   Fake f("dropped", "x64");
-  f.ship("GDCompare.presets/old.toml", slurp(fs::path(GDC_SOURCE_DIR) / "presets/retaliation.toml"));
+  f.ship("GDCompare.presets/old.toml", slurp(source_dir() / "presets/retaliation.toml"));
   f.install();
   f.payload.files.erase("GDCompare.presets/old.toml");
   const Plan p = f.plan();
@@ -599,6 +609,23 @@ TEST_CASE("setup: blocked while the game runs or is not installed; payload and m
 
 namespace {
 
+#ifdef _WIN32
+int fd_dup(int fd) { return _dup(fd); }
+int fd_dup2(int from, int to) { return _dup2(from, to); }
+int fd_close(int fd) { return _close(fd); }
+int open_null() {
+  int fd = -1;
+  _sopen_s(&fd, "NUL", _O_WRONLY, _SH_DENYNO, 0);
+  return fd;
+}
+#else
+int fd_dup(int fd) { return dup(fd); }
+int fd_dup2(int from, int to) { return dup2(from, to); }
+int fd_close(int fd) { return close(fd); }
+int open_null() { return open("/dev/null", O_WRONLY); }
+#endif
+constexpr int kStdout = 1;
+
 // Runs f with stdin from `input` and stdout discarded (numbered menus: not a terminal), restored on a throw too.
 template <class F>
 auto with_input(const std::string& input, F f) {
@@ -608,15 +635,15 @@ auto with_input(const std::string& input, F f) {
     int saved;
     explicit Redirect(const std::string& s) : in(s), old(std::cin.rdbuf(in.rdbuf())) {
       std::fflush(stdout);
-      saved = dup(STDOUT_FILENO);
-      const int null = open("/dev/null", O_WRONLY);
-      dup2(null, STDOUT_FILENO);
-      close(null);
+      saved = fd_dup(kStdout);
+      const int null = open_null();
+      fd_dup2(null, kStdout);
+      fd_close(null);
     }
     ~Redirect() {
       std::fflush(stdout);
-      dup2(saved, STDOUT_FILENO);
-      close(saved);
+      fd_dup2(saved, kStdout);
+      fd_close(saved);
       std::cin.rdbuf(old);
     }
   } r(input);

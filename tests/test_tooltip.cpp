@@ -4,13 +4,13 @@
 #include <string>
 #include <vector>
 
-#include <cstdlib>
 #include <filesystem>
 
 #include "game_db.h"
 #include "gdc/db_fields.h"
 #include "gdc/font.h"
 #include "gdc/tooltip.h"
+#include "paths.h"
 
 using namespace gdc;
 using tooltip::Line;
@@ -236,10 +236,7 @@ TEST_CASE("tooltip: compare scores each finger and marks the better one; nothing
 }
 
 TEST_CASE("tooltip: component lines: moved onto the candidate, or does not fit (installed game; skips if absent)") {
-  const auto* dir = std::getenv("HOME");
-  const std::filesystem::path game = std::getenv("GD_DIR") ? std::filesystem::path(std::getenv("GD_DIR"))
-                                     : dir ? std::filesystem::path(dir) / ".local/share/Steam/steamapps/common/Grim Dawn"
-                                           : std::filesystem::path{};
+  const std::filesystem::path& game = game_dir();
   if (game.empty() || !std::filesystem::exists(game / "database/database.arz")) {
     MESSAGE("game not found; skipped");
     return;

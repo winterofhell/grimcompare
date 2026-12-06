@@ -1,0 +1,56 @@
+# On every push: Linux tests and the release zip (as release.yml), Windows tests and the test and tool exes.
+name: ci
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: cachix/install-nix-action@v32
+        with:
+          nix_path: nixpkgs=channel:nixos-unstable
+      - uses: actions/cache@v6
+        with:
+          path: ~/.local/share/xwin
+          key: xwin-10.0.22621-desktop-x86_64
+      - name: MSVC CRT and Windows SDK (xwin, docs/BUILD.md)
+        run: |
+          [ -d ~/.local/share/xwin/crt ] || nix-shell --run 'xwin --accept-license --arch x86_64 --variant desktop \
+            --sdk-version 10.0.22621 --cache-dir ~/.cache/xwin splat --output ~/.local/share/xwin'
+      - name: Tests
+        run: nix-shell --run 'cmake --workflow --preset core'
+      - name: Package
+        run: bash scripts/package.sh
+      - uses: actions/upload-artifact@v7
+        with:
+          name: zip
+          path: |
+            dist/GrimCompare-*.zip
+            dist/GrimCompare-*.zip.sha256
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ilammy/msvc-dev-cmd@v1
+      - name: Visual Studio's clang-cl first (its STL refuses an older clang)
+        run: Add-Content $env:GITHUB_PATH "$env:VCINSTALLDIR\Tools\Llvm\x64\bin"
+      - name: Tools
+        run: |
+          Get-Command clang-cl, lld-link, llvm-readobj, cmake, ninja, python | Format-Table Name, Source
+          clang-cl --version
+      - name: Tests
+        run: cmake --workflow --preset win
+      - name: Adapter
+        run: cmake --workflow --preset win-adapter
+      - uses: actions/upload-artifact@v7
+        with:
+          name: windows-exes
+          path: |
+            build/win/tests/gdc_tests.exe
+            build/win/tools/gdc_bench.exe
+            build/win/tools/gdc_calibrate.exe

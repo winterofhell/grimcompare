@@ -12,6 +12,7 @@
 #include "game_db.h"
 #include "gdc/score.h"
 #include "gdc/stat_model.h"
+#include "paths.h"
 
 namespace gdc::test {
 
@@ -69,9 +70,9 @@ struct Build {
   score::Preset preset;
   snap::Snapshot s;
 
-  Build(const char* preset_file, const char* weapon) : Build(parse_preset(read(fs::path(GDC_SOURCE_DIR) / "presets" / preset_file)), weapon) {}
+  Build(const char* preset_file, const char* weapon) : Build(parse_preset(read(source_dir() / "presets" / preset_file)), weapon) {}
   Build(score::Preset p, const char* weapon) : preset(std::move(p)) {
-    s = snap::from_json(read(fs::path(GDC_SOURCE_DIR) / "tests/fixtures/snapshots/lvl96-s5-before-ring-c031.json"));
+    s = snap::from_json(read(source_dir() / "tests/fixtures/snapshots/lvl96-s5-before-ring-c031.json"));
     s.character_name = "synthetic";
     s.skills.clear();
     s.item_skills.clear();

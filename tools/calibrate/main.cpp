@@ -1,7 +1,6 @@
 // Replays stored swaps; exit 0 pass, 1 fail, 2 error.
 #include <algorithm>
 #include <cstdio>
-#include <cstdlib>
 #include <cstring>
 #include <exception>
 #include <filesystem>
@@ -12,6 +11,7 @@
 #include <string>
 #include <vector>
 
+#include "detect.h"
 #include "gdc/calibrate.h"
 #include "gdc/score.h"
 #include "gdc/store.h"
@@ -20,12 +20,6 @@ using namespace gdc;
 namespace fs = std::filesystem;
 
 namespace {
-
-fs::path game_dir() {
-  if (const char* d = std::getenv("GD_DIR")) return d;
-  if (const char* h = std::getenv("HOME")) return fs::path(h) / ".local/share/Steam/steamapps/common/Grim Dawn";
-  return {};
-}
 
 struct Totals {
   int checked = 0, failed = 0, skipped = 0;
@@ -139,7 +133,7 @@ int main(int argc, char** argv) {
     }
   }
   try {
-    const fs::path gd = game_dir();
+    const fs::path gd = setup::dev_game_dir();
     std::unique_ptr<arz::Database> db;
     if (!gd.empty() && fs::exists(gd / "database" / "database.arz"))
       db = std::make_unique<arz::Database>(arz::Database::open_game(gd));
@@ -166,7 +160,8 @@ int main(int argc, char** argv) {
       x.verbose = true;
       report("pair", a, b, calibrate::check(a, b, db.get()), x, t);
     } else {
-      if (dir.empty()) dir = gd / "compat" / "snapshots";
+      // The game writes them next to the .asi: x64/ on Windows, compat/ under Steam's Compatibility Mode.
+      if (dir.empty()) dir = fs::is_directory(gd / "x64" / "snapshots") ? gd / "x64" / "snapshots" : gd / "compat" / "snapshots";
       const bool is_char = fs::is_directory(dir) && std::any_of(fs::directory_iterator(dir), fs::directory_iterator{},
                                                                   [](const auto& e) { return e.path().string().ends_with(".json.gz"); });
       if (is_char) {

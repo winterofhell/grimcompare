@@ -19,6 +19,8 @@ bool is_game_dir(const std::filesystem::path& root);
 // Typed folder normalized to the game root; empty if invalid.
 std::filesystem::path game_root_of(const std::filesystem::path& typed);
 std::vector<Game> find_games();
+// For tests and tools: GD_DIR if set, else the first game find_games() sees; empty if none.
+std::filesystem::path dev_game_dir();
 
 // Subfolders with a loadable x64 Grim Dawn.exe: "x64", "compat".
 std::vector<std::string> run_folders(const std::filesystem::path& root);

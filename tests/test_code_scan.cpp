@@ -9,6 +9,7 @@
 
 #include "gdc/code_scan.h"
 #include "gdc/pe_exports.h"
+#include "paths.h"
 
 using gdc::scan::find_object_lookup_call;
 namespace fs = std::filesystem;
@@ -49,10 +50,7 @@ TEST_CASE("lookup call: none, truncated, or ambiguous -> nullopt") {
 
 // The installed compat/Game.dll (empty and a MESSAGE when the game is absent).
 std::vector<std::byte> game_dll() {
-  fs::path dir;
-  if (const char* d = std::getenv("GD_DIR")) dir = d;
-  else if (const char* h = std::getenv("HOME")) dir = fs::path(h) / ".local/share/Steam/steamapps/common/Grim Dawn";
-  const fs::path dll = dir / "compat/Game.dll";
+  const fs::path dll = game_dir() / "compat/Game.dll";
   if (!fs::exists(dll)) {
     MESSAGE("Game.dll not found at " << dll << " — skipped (set GD_DIR)");
     return {};

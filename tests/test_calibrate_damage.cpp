@@ -11,6 +11,7 @@
 #include "game_db.h"
 #include "gdc/attribute_names.h"
 #include "gdc/calibrate.h"
+#include "paths.h"
 
 using namespace gdc;
 namespace fs = std::filesystem;
@@ -18,7 +19,7 @@ namespace fs = std::filesystem;
 namespace {
 
 snap::Snapshot fixture(const std::string& name) {
-  std::ifstream f(std::string(GDC_SOURCE_DIR) + "/tests/fixtures/snapshots/" + name);
+  std::ifstream f(source_dir() / "tests/fixtures/snapshots" / name);
   std::stringstream ss;
   ss << f.rdbuf();
   return snap::from_json(ss.str());
@@ -217,7 +218,7 @@ TEST_CASE("engine damage check: Elemental in thirds, default attack and unknown 
 TEST_CASE("engine damage check: the model side runs on every fixture") {
   const arz::Database* db = game_db();
   if (!db) return;
-  for (const auto& f : fs::directory_iterator(std::string(GDC_SOURCE_DIR) + "/tests/fixtures/snapshots")) {
+  for (const auto& f : fs::directory_iterator(source_dir() / "tests/fixtures/snapshots")) {
     snap::Snapshot s = fixture(f.path().filename().string());
     blank_engine(s);
     INFO(f.path().filename().string());

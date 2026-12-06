@@ -9,6 +9,7 @@
 #include "buildpreset.h"
 #include "catalog.h"
 #include "gdc/text.h"
+#include "paths.h"
 
 using namespace gdc;
 using namespace gdc::test;
@@ -35,12 +36,9 @@ Build character(const setup::Entry& e, setup::Playstyle ps) {
 TEST_CASE("catalog: every build on a synthetic character of its class (installed game; skips if absent)") {
   if (!game_db()) return;
   std::string error;
-  const auto catalog = setup::load_catalog(read(fs::path(GDC_SOURCE_DIR) / "catalog/builds.toml"), error);
+  const auto catalog = setup::load_catalog(read(source_dir() / "catalog/builds.toml"), error);
   REQUIRE_MESSAGE(catalog, error);
-  fs::path dir;
-  if (const char* d = std::getenv("GD_DIR")) dir = d;
-  else dir = fs::path(std::getenv("HOME")) / ".local/share/Steam/steamapps/common/Grim Dawn";
-  const auto text = text::Table::open_game(dir);
+  const auto text = text::Table::open_game(game_dir());
   for (const auto& e : *catalog) {
     INFO(e.id);
     for (const auto& c : e.classes) CHECK_MESSAGE(!text.get("tagSkillClassName" + c).empty(), "no such class ", c);

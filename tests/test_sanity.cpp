@@ -14,6 +14,7 @@
 #include "gdc/score.h"
 #include "gdc/stat_model.h"
 #include "gdc/tooltip.h"
+#include "paths.h"
 
 using namespace gdc;
 
@@ -37,11 +38,11 @@ struct Bench {
 
   Bench() {
     std::string error;
-    auto p = score::parse(read(std::filesystem::path(GDC_SOURCE_DIR) / "presets/plague-garden.toml"), error);
+    auto p = score::parse(read(source_dir() / "presets/plague-garden.toml"), error);
     REQUIRE_MESSAGE(p, error);
     preset = *p;
     if (!db) return;
-    const auto s = snap::from_json(read(std::filesystem::path(GDC_SOURCE_DIR) / "tests/fixtures/snapshots/lvl16-wp-before-belt.json"));
+    const auto s = snap::from_json(read(source_dir() / "tests/fixtures/snapshots/lvl16-wp-before-belt.json"));
     ring = model::swap(s, item(4, kRing), 4, db).after;
     chest = model::swap(s, item(8, kChest), 8, db).after;
   }
@@ -305,7 +306,7 @@ constexpr const char* kDreeg = "records/skills/playerclass03/bloodofdreeg1.dbr";
 
 // winterpoison at level 22 with Blood of Dreeg running (schema 8: buff_active).
 snap::Snapshot level22() {
-  return snap::from_json(read(std::filesystem::path(GDC_SOURCE_DIR) / "tests/fixtures/snapshots/lvl22-wp-dreeg-on.json"));
+  return snap::from_json(read(source_dir() / "tests/fixtures/snapshots/lvl22-wp-dreeg-on.json"));
 }
 
 double poison(const model::Sheet& sh) {

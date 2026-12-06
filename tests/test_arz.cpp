@@ -10,6 +10,7 @@
 #include <vector>
 
 #include "gdc/arz.h"
+#include "paths.h"
 
 using namespace gdc::arz;
 namespace fs = std::filesystem;
@@ -76,12 +77,6 @@ std::vector<std::byte> tiny_arz() {
   put(h, str_start), put(h, str_size);
   std::memcpy(f.data(), h.data(), 24);
   return f;
-}
-
-fs::path game_dir() {
-  if (const char* d = std::getenv("GD_DIR")) return d;
-  if (const char* h = std::getenv("HOME")) return fs::path(h) / ".local/share/Steam/steamapps/common/Grim Dawn";
-  return {};
 }
 
 }  // namespace

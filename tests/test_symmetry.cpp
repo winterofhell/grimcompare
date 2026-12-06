@@ -18,6 +18,7 @@
 #include "gdc/score.h"
 #include "gdc/stat_model.h"
 #include "gdc/tooltip.h"
+#include "paths.h"
 
 using namespace gdc;
 namespace fs = std::filesystem;
@@ -42,7 +43,7 @@ struct Fixture {
 const std::vector<Fixture>& fixtures() {
   static const std::vector<Fixture> all = [] {
     std::vector<Fixture> v;
-    for (const auto& e : fs::directory_iterator(fs::path(GDC_SOURCE_DIR) / "tests/fixtures/snapshots"))
+    for (const auto& e : fs::directory_iterator(source_dir() / "tests/fixtures/snapshots"))
       if (e.path().extension() == ".json") v.push_back({e.path().filename().string(), snap::from_json(read(e.path()))});
     std::sort(v.begin(), v.end(), [](const Fixture& a, const Fixture& b) { return a.name < b.name; });
     return v;
@@ -51,15 +52,15 @@ const std::vector<Fixture>& fixtures() {
 }
 
 // plague-garden for its character's fixtures (names with "-wp"), the defaults for the others.
-const score::Preset& preset_for(const std::string& fixture) {
+const score::Preset& preset_for(std::string_view fixture) {
   static const score::Preset garden = [] {
     std::string error;
-    auto p = score::parse(read(fs::path(GDC_SOURCE_DIR) / "presets/plague-garden.toml"), error);
+    auto p = score::parse(read(source_dir() / "presets/plague-garden.toml"), error);
     REQUIRE_MESSAGE(p, error);
     return *p;
   }();
   static const score::Preset defaults;
-  return fixture.find("-wp") != std::string::npos ? garden : defaults;
+  return fixture.find("-wp") != std::string_view::npos ? garden : defaults;
 }
 
 const snap::Item* at(const snap::Snapshot& s, int location) {
@@ -193,8 +194,8 @@ TEST_CASE("symmetry: the two real gear states of one character, engine totals on
   if (!db) return;
   // winterpoison level 16, store 20261114-230425-127 records 2 / 3: Fleshbound Tome in L Hand, then the Heater
   // Shield. In game (0.9.1) each direction showed a gain: +6.3% and +8.7%.
-  const auto tome = snap::from_json(read(fs::path(GDC_SOURCE_DIR) / "tests/fixtures/snapshots/lvl16-wp-lhand-tome.json"));
-  const auto shield = snap::from_json(read(fs::path(GDC_SOURCE_DIR) / "tests/fixtures/snapshots/lvl16-wp-lhand-shield.json"));
+  const auto tome = snap::from_json(read(source_dir() / "tests/fixtures/snapshots/lvl16-wp-lhand-tome.json"));
+  const auto shield = snap::from_json(read(source_dir() / "tests/fixtures/snapshots/lvl16-wp-lhand-shield.json"));
   const auto& p = preset_for("-wp");
   const auto x = shown(tome, loose(*at(shield, 1), 970001), 8, 1, p, db);  // tome worn, shield hovered
   const auto y = shown(shield, loose(*at(tome, 1), 970002), 8, 1, p, db);  // shield worn, tome hovered
@@ -208,7 +209,7 @@ TEST_CASE("symmetry: the two real gear states of one character, engine totals on
 TEST_CASE("symmetry: synthetic rings, off-hands and weapons, items that cannot be worn yet or unequip another (installed game; skips if absent)") {
   const arz::Database* db = game_db();
   if (!db) return;
-  const auto base = snap::from_json(read(fs::path(GDC_SOURCE_DIR) / "tests/fixtures/snapshots/lvl16-wp-lhand-shield.json"));
+  const auto base = snap::from_json(read(source_dir() / "tests/fixtures/snapshots/lvl16-wp-lhand-shield.json"));
   const auto& p = preset_for("-wp");
   auto check = [&](const snap::Snapshot& s, const snap::Item& cand, int type, int location, const char* what) {
     const auto r = round_trip(s, cand, type, location, p, db);
@@ -313,9 +314,9 @@ TEST_CASE("symmetry: synthetic rings, off-hands and weapons, items that cannot b
 TEST_CASE("symmetry: a retaliation swap under [damage] retaliation, with a conversion on the item (installed game; skips if absent)") {
   const arz::Database* db = game_db();
   if (!db) return;
-  const auto base = snap::from_json(read(fs::path(GDC_SOURCE_DIR) / "tests/fixtures/snapshots/lvl16-wp-lhand-shield.json"));
+  const auto base = snap::from_json(read(source_dir() / "tests/fixtures/snapshots/lvl16-wp-lhand-shield.json"));
   std::string error;
-  const auto p = score::parse(read(fs::path(GDC_SOURCE_DIR) / "presets/retaliation.toml"), error);
+  const auto p = score::parse(read(source_dir() / "presets/retaliation.toml"), error);
   REQUIRE_MESSAGE(p, error);
   REQUIRE(p->retaliation_damage);
   // Retaliation on each side is converted with that side's conversions: the ring's Physical -> Fire goes with it.

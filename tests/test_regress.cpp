@@ -14,6 +14,7 @@
 #include "gdc/score.h"
 #include "gdc/snapshot.h"
 #include "gdc/tooltip.h"
+#include "paths.h"
 
 using namespace gdc;
 namespace fs = std::filesystem;
@@ -29,12 +30,12 @@ std::string slurp(const fs::path& p) {
 }
 
 snap::Snapshot fixture(const char* name) {
-  return snap::from_json(slurp(fs::path(GDC_SOURCE_DIR) / "tests/fixtures/snapshots" / name));
+  return snap::from_json(slurp(source_dir() / "tests/fixtures/snapshots" / name));
 }
 
 score::Preset plague_garden() {
   std::string error;
-  auto p = score::parse(slurp(fs::path(GDC_SOURCE_DIR) / "presets/plague-garden.toml"), error);
+  auto p = score::parse(slurp(source_dir() / "presets/plague-garden.toml"), error);
   REQUIRE_MESSAGE(p, error);
   return *p;
 }

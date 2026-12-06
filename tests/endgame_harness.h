@@ -15,6 +15,7 @@
 #include "gdc/attribute_names.h"
 #include "gdc/classes.h"
 #include "gdc/db_fields.h"
+#include "paths.h"
 
 namespace gdc::test {
 
@@ -143,7 +144,7 @@ struct Family {
 inline const setup::Entry& catalog_entry(const char* id, int variant) {
   static const std::vector<setup::Entry> catalog = [] {
     std::string error;
-    auto c = setup::load_catalog(read(fs::path(GDC_SOURCE_DIR) / "catalog/builds.toml"), error);
+    auto c = setup::load_catalog(read(source_dir() / "catalog/builds.toml"), error);
     REQUIRE_MESSAGE(c, error);
     return *c;
   }();

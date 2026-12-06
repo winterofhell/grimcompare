@@ -9,6 +9,7 @@
 #include "game_db.h"
 #include "gdc/score.h"
 #include "gdc/tooltip.h"
+#include "paths.h"
 
 using namespace gdc;
 namespace fs = std::filesystem;
@@ -23,7 +24,7 @@ constexpr const char* kVines = "records/skills/playerclass06/graspingvines1.dbr"
 constexpr const char* kEvilEye = "records/skills/playerclass03/evileye1.dbr";
 
 score::Preset preset_file(const std::string& name) {
-  std::ifstream f(fs::path(GDC_SOURCE_DIR) / "presets" / name);
+  std::ifstream f(source_dir() / "presets" / name);
   REQUIRE(f.good());
   std::stringstream ss;
   ss << f.rdbuf();
@@ -45,7 +46,7 @@ snap::Skill& learn(snap::Snapshot& s, const char* record, std::uint32_t points) 
 }
 
 snap::Snapshot fixture_snapshot(const char* name) {
-  std::ifstream f(fs::path(GDC_SOURCE_DIR) / "tests/fixtures/snapshots" / name);
+  std::ifstream f(source_dir() / "tests/fixtures/snapshots" / name);
   REQUIRE(f.good());
   std::stringstream ss;
   ss << f.rdbuf();
@@ -304,7 +305,7 @@ TEST_CASE("presets: plague-garden: +28 Physique / +8% Life does not beat 15 Pier
     MESSAGE("game not found; skipped");
     return;
   }
-  std::ifstream f(fs::path(GDC_SOURCE_DIR) / "tests/fixtures/snapshots/lvl16-wp-before-belt.json");
+  std::ifstream f(source_dir() / "tests/fixtures/snapshots/lvl16-wp-before-belt.json");
   REQUIRE(f.good());
   std::stringstream ss;
   ss << f.rdbuf();
@@ -339,7 +340,7 @@ namespace {
 // Every named preset the deploy installs (presets/*.toml but default.toml), in Auto's order.
 std::vector<std::pair<std::string, score::Preset>> named_presets() {
   std::vector<std::pair<std::string, score::Preset>> out;
-  for (const auto& e : fs::directory_iterator(fs::path(GDC_SOURCE_DIR) / "presets"))
+  for (const auto& e : fs::directory_iterator(source_dir() / "presets"))
     if (e.path().extension() == ".toml" && e.path().filename() != "default.toml")
       out.emplace_back(e.path().filename().string(), preset_file(e.path().filename().string()));
   std::sort(out.begin(), out.end(), [](const auto& a, const auto& b) { return a.first < b.first; });

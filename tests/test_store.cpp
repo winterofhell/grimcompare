@@ -12,6 +12,7 @@
 #include <nlohmann/json.hpp>
 
 #include "gdc/store.h"
+#include "paths.h"
 
 using namespace gdc;
 namespace fs = std::filesystem;
@@ -27,7 +28,7 @@ std::string read(const fs::path& p) {
 }
 
 snap::Snapshot fixture(const char* name) {
-  return snap::from_json(read(fs::path(GDC_SOURCE_DIR) / "tests/fixtures/snapshots" / name));
+  return snap::from_json(read(source_dir() / "tests/fixtures/snapshots" / name));
 }
 
 struct TempDir {
@@ -46,7 +47,7 @@ struct TempDir {
 }  // namespace
 
 TEST_CASE("gzip round trip, Python interop, corrupt input") {
-  for (const std::string s : {std::string(), std::string("x"), std::string(100000, 'a') + "tail"})
+  for (const std::string& s : {std::string(), std::string("x"), std::string(100000, 'a') + "tail"})
     CHECK(store::gunzip(store::gzip(s)) == s);
   CHECK(store::gzip(std::string(100000, 'a')).size() < 1000);
   // gzip.compress(b"hello hello hello", mtime=0) from CPython (FNAME absent, OS 0xff)
@@ -189,8 +190,9 @@ TEST_CASE("store: full baseline then deltas that rebuild every snapshot; rotatio
 
 // Writes a small store for tests/test_snapsum.py when GDC_STORE_OUT is set (ctest fixture "store").
 TEST_CASE("store: fixture for tools/snapsum") {
-  const char* out = std::getenv("GDC_STORE_OUT");
-  if (!out) return;
+  const auto env = setup::env("GDC_STORE_OUT");
+  if (!env) return;
+  const fs::path out = setup::u8path(*env);
   fs::remove_all(out);
   auto a = fixture("lvl96-before-ring-swap.json"), b = fixture("lvl96-after-ring-swap.json");
   a.character_name = b.character_name = "Nix";

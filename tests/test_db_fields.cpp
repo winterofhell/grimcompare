@@ -11,11 +11,12 @@
 #include <vector>
 
 #include "gdc/db_fields.h"
+#include "paths.h"
 
 namespace {
 
 std::vector<std::vector<std::string>> rows(const char* file) {
-  std::ifstream f(std::string(GDC_SOURCE_DIR) + "/re/" + file);
+  std::ifstream f(source_dir() / "re" / file);
   REQUIRE(f.good());
   std::vector<std::vector<std::string>> out;
   std::string line;

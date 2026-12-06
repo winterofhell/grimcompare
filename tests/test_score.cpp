@@ -19,6 +19,7 @@
 #include "gdc/enemy.h"
 #include "gdc/score.h"
 #include "score_internal.h"
+#include "paths.h"
 
 using namespace gdc;
 namespace fs = std::filesystem;
@@ -62,7 +63,7 @@ score::Preset threat(std::map<int, double> t) {
 
 TEST_CASE("score: presets/default.toml is the built-in default") {
   std::string error;
-  const auto p = score::parse(read(fs::path(GDC_SOURCE_DIR) / "presets/default.toml"), error);
+  const auto p = score::parse(read(source_dir() / "presets/default.toml"), error);
   REQUIRE_MESSAGE(p, error);
   CHECK(*p == score::Preset{});
 }
@@ -403,7 +404,7 @@ TEST_CASE("components and score on the installed game (skips if absent)") {
 
   // lvl96 Witch Hunter: Shadow Strike (16 points + 12 in its modifier shadowstrike_mod1 = 28), Doom Bolt (12). Not counted: Curse of Frailty (its buff record
   // has no damage), weapon pool attacks (Skill_WPAttack_BasicAttack, not an attack skill class).
-  const auto s = snap::from_json(read(fs::path(GDC_SOURCE_DIR) / "tests/fixtures/snapshots/lvl96-s5-before-ring-c031.json"));
+  const auto s = snap::from_json(read(source_dir() / "tests/fixtures/snapshots/lvl96-s5-before-ring-c031.json"));
   const auto skills = score::main_skills(s, score::Preset{}, db);
   // Both have cooldowns: the default weapon attack fills in with half the weight.
   REQUIRE(skills.size() == 3);
@@ -598,7 +599,7 @@ TEST_CASE("score: offtarget_weight scales the types that are not and cannot beco
 
   // plague-garden: 1.0 while levelling, 0.5 from 35, 0.2 from 94; every stage keeps [match] damage.
   std::string error;
-  const auto pg = score::parse(read(fs::path(GDC_SOURCE_DIR) / "presets/plague-garden.toml"), error);
+  const auto pg = score::parse(read(source_dir() / "presets/plague-garden.toml"), error);
   REQUIRE_MESSAGE(pg, error);
   CHECK(pg->offtarget_weight == 1);
   for (const auto& st : pg->stages) {
@@ -735,7 +736,7 @@ TEST_CASE("parse: malformed presets are errors, never a crash (the adapter parse
   // Deterministic byte mutations of every shipped preset: whatever comes back, parse returns.
   std::uint32_t seed = 12345;
   const auto next = [&] { return seed = seed * 1664525u + 1013904223u; };
-  for (const auto& e : fs::directory_iterator(fs::path(GDC_SOURCE_DIR) / "presets")) {
+  for (const auto& e : fs::directory_iterator(source_dir() / "presets")) {
     const std::string text = read(e.path());
     for (int i = 0; i < 300; ++i) {
       std::string t = text;

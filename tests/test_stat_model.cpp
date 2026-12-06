@@ -14,6 +14,7 @@
 #include "gdc/calibrate.h"
 #include "gdc/attribute_names.h"
 #include "gdc/stat_model.h"
+#include "paths.h"
 
 using namespace gdc;
 namespace fs = std::filesystem;
@@ -21,7 +22,7 @@ namespace fs = std::filesystem;
 namespace {
 
 snap::Snapshot fixture(const char* name) {
-  std::ifstream f(std::string(GDC_SOURCE_DIR) + "/tests/fixtures/snapshots/" + name);
+  std::ifstream f(source_dir() / "tests/fixtures/snapshots" / name);
   REQUIRE(f.good());
   std::stringstream ss;
   ss << f.rdbuf();

@@ -6,13 +6,14 @@
 #include <string>
 
 #include "gdc/combat_formulas.h"
+#include "paths.h"
 
 using namespace gdc;
 
 namespace {
 
 snap::Snapshot fixture(const char* name) {
-  std::ifstream f(std::string(GDC_SOURCE_DIR) + "/tests/fixtures/snapshots/" + name);
+  std::ifstream f(source_dir() / "tests/fixtures/snapshots" / name);
   REQUIRE(f.good());
   std::stringstream ss;
   ss << f.rdbuf();

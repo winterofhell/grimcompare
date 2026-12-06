@@ -8,11 +8,12 @@
 
 #include "gdc/combat_formulas.h"
 #include "gdc/enemy.h"
+#include "paths.h"
 
 using namespace gdc;
 
 TEST_CASE("enemy: the table is re/EnemyByLevel.tsv") {
-  std::ifstream f(std::filesystem::path(GDC_SOURCE_DIR) / "re/EnemyByLevel.tsv");
+  std::ifstream f(source_dir() / "re/EnemyByLevel.tsv");
   REQUIRE(f.good());
   std::string line;
   std::getline(f, line);  // header
@@ -52,7 +53,7 @@ TEST_CASE("enemy: the table is re/EnemyByLevel.tsv") {
 }
 
 TEST_CASE("enemy: the incoming damage mix is re/EnemyDamageTypes.tsv") {
-  std::ifstream f(std::filesystem::path(GDC_SOURCE_DIR) / "re/EnemyDamageTypes.tsv");
+  std::ifstream f(source_dir() / "re/EnemyDamageTypes.tsv");
   REQUIRE(f.good());
   std::string line;
   std::getline(f, line);  // header: physical pierce cold fire poison lightning vitality chaos aether bleeding
@@ -115,7 +116,7 @@ TEST_CASE("enemy: hits, OA and DA grow with the difficulty; the snapshot picks t
   s.difficulty = 7;
   CHECK(enemy::difficulty(s) == 4);
   // re/EnemyResistByDifficulty.tsv
-  std::ifstream f(std::filesystem::path(GDC_SOURCE_DIR) / "re/EnemyResistByDifficulty.tsv");
+  std::ifstream f(source_dir() / "re/EnemyResistByDifficulty.tsv");
   REQUIRE(f.good());
   std::string line;
   std::getline(f, line);
@@ -133,7 +134,7 @@ TEST_CASE("enemy: hits, OA and DA grow with the difficulty; the snapshot picks t
   }
   CHECK(enemy::resist(42, 2) == 0);
   // re/PlayerResistByDifficulty.tsv, one row per game difficulty; Veteran / Ascendant take the same.
-  std::ifstream g(std::filesystem::path(GDC_SOURCE_DIR) / "re/PlayerResistByDifficulty.tsv");
+  std::ifstream g(source_dir() / "re/PlayerResistByDifficulty.tsv");
   REQUIRE(g.good());
   std::getline(g, line);
   for (int base = 0; base < 3; ++base) {

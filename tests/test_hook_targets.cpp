@@ -1,5 +1,6 @@
 #include <doctest/doctest.h>
 
+#include <ostream>
 #include <set>
 
 #include "gdc/hook_targets.h"

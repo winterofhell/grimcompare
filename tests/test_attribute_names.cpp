@@ -9,12 +9,13 @@
 #include <string>
 
 #include "gdc/attribute_names.h"
+#include "paths.h"
 
 namespace {
 
 // value -> class names, from "value\tclass\t..." lines (header and '?' rows skipped)
 std::map<int, std::set<std::string>> load(const char* file) {
-  std::ifstream f(std::string(GDC_SOURCE_DIR) + "/re/" + file);
+  std::ifstream f(source_dir() / "re" / file);
   REQUIRE(f.good());
   std::map<int, std::set<std::string>> m;
   std::string line;
