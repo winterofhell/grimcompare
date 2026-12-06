@@ -1,7 +1,6 @@
 #include "steam.h"
 
 #include <algorithm>
-#include <cctype>
 #include <fstream>
 #include <sstream>
 
@@ -12,12 +11,6 @@ namespace setup {
 namespace fs = std::filesystem;
 
 namespace {
-
-std::string lower(std::string_view s) {
-  std::string out(s);
-  for (char& c : out) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
-  return out;
-}
 
 bool space(char c) { return c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\v' || c == '\f'; }
 
@@ -103,13 +96,6 @@ std::string drop_hdr(std::string s) {
     s.erase(i, j - i);
   }
   return s;
-}
-
-std::string trim(std::string_view s) {
-  std::size_t a = 0, b = s.size();
-  while (a < b && space(s[a])) ++a;
-  while (b > a && space(s[b - 1])) --b;
-  return std::string(s.substr(a, b - a));
 }
 
 std::string rewrite(std::string_view in, bool add, const std::set<std::string>* present) {

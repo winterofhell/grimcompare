@@ -363,13 +363,13 @@ struct Scored {
   }
   // Geometric mean: ln X = Σ p × ln X_state.
   template <class F>
-  double ln_mean(F f) const {
+  double ln_mean(const F& f) const {
     double v = 0;
     for (const auto& [prob, e] : states) v += prob * std::log(f(e));
     return v;
   }
   template <class F>
-  double mean(F f) const {
+  double mean(const F& f) const {
     double v = 0;
     for (const auto& [prob, e] : states) v += prob * f(e);
     return v;

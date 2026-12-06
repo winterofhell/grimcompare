@@ -332,8 +332,8 @@ std::vector<ModifierPart> modifier_parts(const snap::Snapshot& s, const arz::Rec
                          (main_skill && key != "skillActiveDuration")});  // a modifier's duration is not read
     else if (key.find("ResistanceReduction") != std::string::npos)
       out.push_back({v, key.ends_with("DurationMin") ? "s resist reduction" : key.find("Percent") != std::string::npos ? "% resist reduction" : " resist reduction", true});
-    else if (const fields::Target* t = fields::lookup(key, scale))
-      out.push_back({v * scale, stat_unit(*t), true});  // sheet or buff stats
+    else if (const fields::Target* sheet = fields::lookup(key, scale))
+      out.push_back({v * scale, stat_unit(*sheet), true});  // sheet or buff stats
     else
       out.push_back({v, " " + key, false});
   }

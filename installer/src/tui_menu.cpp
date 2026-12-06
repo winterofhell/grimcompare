@@ -2,6 +2,7 @@
 #include <algorithm>
 #include <cctype>
 
+#include "platform.h"
 #include "tui_internal.h"
 
 namespace setup::ui {
@@ -9,14 +10,10 @@ namespace {
 
 bool matches(const Item& it, const std::string& q) {
   if (q.empty()) return true;
-  auto low = [](std::string s) {
-    for (char& c : s) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
-    return s;
-  };
-  const std::string hay = low(it.label + " " + it.hint);
+  const std::string hay = lower(it.label + " " + it.hint);
   std::size_t from = 0;
   std::string word;
-  for (const std::string ql = low(q) + " "; from < ql.size(); ++from) {
+  for (const std::string ql = lower(q) + " "; from < ql.size(); ++from) {
     if (ql[from] != ' ') {
       word += ql[from];
       continue;

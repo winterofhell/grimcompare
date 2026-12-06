@@ -388,6 +388,7 @@ std::vector<Line> compare(const snap::Snapshot& raw, const snap::Item& candidate
   // The engine's own numbers for the captured state (raw: buffs as they were up).
   if (detail && db && !raw.skill_dps.empty()) {
     std::vector<std::string> records;
+    records.reserve(skills.size());
     for (const auto& k : skills) records.push_back(k.record);
     const auto checks = calibrate::damage(raw, *db, records);
     for (const auto& c : checks)

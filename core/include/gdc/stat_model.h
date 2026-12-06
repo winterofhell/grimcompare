@@ -52,8 +52,8 @@ struct SetCount {
   std::string set;
   int before = 0, after = 0;
   bool modeled = false;
-  std::string skill_lost, skill_gained;
-  std::vector<std::string> unmodeled;
+  std::string skill_lost{}, skill_gained{};
+  std::vector<std::string> unmodeled{};
 };
 
 struct SkillLevel {

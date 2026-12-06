@@ -153,7 +153,7 @@ Scored score_side(const snap::Snapshot& s, const std::vector<Skill>& skills, con
   std::vector<Converted> converted;
   for (std::size_t mask = 0; mask < n; ++mask) {
     std::map<std::string, double> shares;
-    for (std::size_t i = 0; i < open.size(); ++i) shares[open[i]->record] = mask >> i & 1;
+    for (std::size_t i = 0; i < open.size(); ++i) shares[open[i]->record] = (mask >> i & 1) != 0 ? 1.0 : 0.0;
     double mult = 1;
     const double absorbed = state(s, out.procs, learned, shares, *db, work, &mult);
     out.states.emplace_back(probs[mask], eval(work, absorbed, out.side, out.procs, p, db, notes, mask == shown, &converted, mult));
@@ -164,7 +164,7 @@ Scored score_side(const snap::Snapshot& s, const std::vector<Skill>& skills, con
 // Geometric mean per factor; summed parts are scaled means.
 Survival mixed_survival(const Scored& scored) {
   Survival out = scored.shown().survival;
-  auto g = [&](auto f) { return std::exp(scored.ln_mean(f)); };
+  auto g = [&](const auto& f) { return std::exp(scored.ln_mean(f)); };
   out.ehp = g([](const Eval& e) { return e.survival.ehp; });
   out.life = g([](const Eval& e) { return e.survival.life; });
   out.hit = g([](const Eval& e) { return e.survival.hit; });

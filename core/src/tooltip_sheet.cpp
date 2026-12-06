@@ -365,6 +365,7 @@ std::vector<Line> changes(const model::Sheet& before, const model::Sheet& after,
     std::stable_sort(rows.begin(), rows.end(), [](const Row& a, const Row& b) { return std::abs(a.points) > std::abs(b.points); });
   }
   std::vector<Line> out;
+  out.reserve(rows.size() + p.skills.size() + 1);
   for (auto& r : rows) out.push_back(std::move(r.line));
   if (out.empty()) out.push_back({Tone::Plain, "No sheet change"});
   for (const auto& s : p.skills)

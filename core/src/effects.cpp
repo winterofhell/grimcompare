@@ -386,7 +386,7 @@ void Builder::add(Effect e) {
     out.reductions.push_back(std::move(r));
   }
   const bool summons = pet_summon(*rec);
-  out.effects.push_back(e);
+  out.effects.push_back(std::move(e));
   if (summons) pets(out.effects.back(), *rec);
 }
 

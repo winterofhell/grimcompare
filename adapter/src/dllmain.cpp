@@ -18,7 +18,7 @@
 
 namespace {
 
-constexpr const char* kModVersion = "1.0.5";
+constexpr const char* kModVersion = GDC_VERSION;
 constexpr DWORD kPollMs = 250;
 // shortcut: generous fixed waits, no source for real load times — revisit when the log shows how long modules
 // and gGameEngine actually take.

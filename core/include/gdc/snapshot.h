@@ -46,7 +46,7 @@ struct CombatTotals {
   float cap_bonus = 0;
   bool capped = false;  // processed by CombatAttributeAbsDefense::Process
   // Item stats only: the chance part at 100%.
-  std::optional<Proc> proc;
+  std::optional<Proc> proc{};
 };
 
 struct Damage {
@@ -82,10 +82,10 @@ struct ItemStats {
   std::vector<CombatTotals> defense;                // GetDefenseAttributes
   std::vector<CombatTotals> offensive_modifiers;    // GetOffensiveModifierAttributes
   std::vector<CombatTotals> retaliation_modifiers;  // GetRetaliationModifierAttributes
-  std::vector<Damage> offensive_damage;             // GetOffensiveDamageAttributes(acc, 1.0)
-  std::vector<Damage> retaliation;                  // GetRetaliationAttributes(acc, 1.0)
-  std::vector<SkillAttribute> skill_attributes;     // GetSkillAttributes
-  std::vector<Conversion> conversions;              // GetConversionAttributes
+  std::vector<Damage> offensive_damage{};           // GetOffensiveDamageAttributes(acc, 1.0)
+  std::vector<Damage> retaliation{};                // GetRetaliationAttributes(acc, 1.0)
+  std::vector<SkillAttribute> skill_attributes{};   // GetSkillAttributes
+  std::vector<Conversion> conversions{};            // GetConversionAttributes
 };
 
 struct Component {
@@ -118,7 +118,7 @@ struct Item {
   std::optional<Replica> replica;
   std::optional<ItemStats> stats;
   std::optional<Component> relic, augment;  // ItemEquipment::GetRelic / GetEnchantment
-  std::optional<Requirements> requirements;  // schema 7
+  std::optional<Requirements> requirements{};  // schema 7
 };
 
 struct Skill {
@@ -132,13 +132,13 @@ struct Skill {
   std::uint32_t devotion_max_level = 0;  // GetDevotionMaxLevel
   std::uint32_t mastery_id = 0;          // GetMasteryId: object id of the mastery skill
   // Own passive collectors' output now (vt+0x408 / +0x438). Schema 4.
-  std::optional<ItemStats> passive;
+  std::optional<ItemStats> passive{};
   // Learned modifiers, as AddModifierDefenseAttributes 0x494970 walks. Schema 5.
-  std::vector<std::uint32_t> modifier_ids;
+  std::vector<std::uint32_t> modifier_ids{};
   // Skill::GetItemSkillItemId 0x31D500 (Skill+0x350).
   std::uint32_t item_id = 0;
   // Schema 8: Character::IsSkillBuffActive 0x67DD0 on record or buff name.
-  std::optional<bool> buff_active;
+  std::optional<bool> buff_active{};
   // Schema 10: hit animation via GetHitCallbackPoint 0x51A310; 0 = unknown.
   std::uint32_t anim_frames = 0;
   std::int32_t anim_frame_rate = 0;

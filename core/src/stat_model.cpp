@@ -162,7 +162,7 @@ SetCount set_change(const arz::Record& rec, SetCount c, AllDeltas& all, Hidden& 
   merge(hb, b);
   merge(ha, a);
   for (const auto* x : {&b, &a})
-    for (const auto& cv : x->conversions) add_conversion(p.after.conversions, cv.from, cv.to, (x == &b ? -1 : 1) * cv.percent);
+    for (const auto& cv : x->conversions) add_conversion(p.after.conversions, cv.from, cv.to, (x == &b ? -1.0 : 1.0) * cv.percent);
   if (b.granted_skill != a.granted_skill || b.granted_level != a.granted_level) {
     c.skill_lost = b.granted_skill;
     c.skill_gained = a.granted_skill;
@@ -220,7 +220,7 @@ Prediction swap(const snap::Snapshot& s, const snap::Item& candidate, int locati
   derive(s, db, all, p);
   for (const auto* it : {old, &candidate})
     if (it && it->stats)
-      for (const auto& c : it->stats->conversions) add_conversion(p.after.conversions, c.from, c.to, (it == old ? -1 : 1) * c.percent);
+      for (const auto& c : it->stats->conversions) add_conversion(p.after.conversions, c.from, c.to, (it == old ? -1.0 : 1.0) * c.percent);
 
   if (!db) p.warnings.push_back("no database: skill grants, set bonuses and max resist not checked");
   else if (hb.max_resist != ha.max_resist)

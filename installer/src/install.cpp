@@ -1,7 +1,6 @@
 #include "install.h"
 
 #include <algorithm>
-#include <cctype>
 #include <chrono>
 #include <ctime>
 #include <fstream>
@@ -31,16 +30,6 @@ std::optional<std::string> read_file(const fs::path& p) {
 fs::path at(const fs::path& target, const std::string& rel) { return target / u8path(rel); }
 
 bool is_preset(const std::string& name) { return name == kPreset || name.starts_with(std::string(kPresetDir) + "/"); }
-
-std::string lower(std::string s) {
-  for (char& c : s) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
-  return s;
-}
-
-std::string trim(std::string_view s) {
-  const auto a = s.find_first_not_of(" \t\r\n"), b = s.find_last_not_of(" \t\r\n");
-  return a == std::string_view::npos ? "" : std::string(s.substr(a, b - a + 1));
-}
 
 // UTF-16LE value after `key` in a version String block.
 std::string version_string(const std::string& data, std::string_view key) {

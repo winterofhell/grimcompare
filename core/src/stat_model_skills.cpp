@@ -266,7 +266,7 @@ void apply_skill(Pass& ps, const snap::Skill& sk, const Grants& granted) {
     for (const auto& r : *list)
       if (const arz::Record* mr = ps.db.record(r))
         for (const auto& c : sets::conversions(*mr, 1))
-          add_conversion(p.after.conversions, c.from, c.to, (list == &removed ? -1 : 1) * c.percent);
+          add_conversion(p.after.conversions, c.from, c.to, (list == &removed ? -1.0 : 1.0) * c.percent);
   if (e.problem.empty()) e.problem = problem;
   if (!e.problem.empty()) {
     p.warnings.push_back("skill " + name + ": " + e.problem);

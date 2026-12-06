@@ -62,7 +62,7 @@ std::string Labels::item(const snap::Item& it) const {
   const arz::Record* base = db_ ? db_->record(it.record) : nullptr;
   if (!base || !it.replica) return item(it.record);
   std::string out;
-  auto add = [&](std::string part) {
+  auto add = [&](const std::string& part) {
     if (!part.empty()) out += (out.empty() ? "" : " ") + part;
   };
   auto affix = [&](const std::string& record) {

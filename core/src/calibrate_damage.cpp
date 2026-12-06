@@ -258,7 +258,7 @@ std::vector<SkillDamageCheck> damage(const snap::Snapshot& s, const arz::Databas
     if (d.dual_wield || pool.off) compare(model_l, d.dual_wield ? engine_l : Amounts{}, seconds, true, c.types);
     c.note = note;
     if (c.types.empty()) c.skipped = "no damage on either side";
-    if (const arz::Record* r = db.record(c.record)) c.rules.push_back("class " + r->cls);
+    if (const arz::Record* rec = db.record(c.record)) c.rules.push_back("class " + rec->cls);
     if (c.record == score::kDefaultAttack) c.rules.push_back("default attack");
     if (m.raw.weapon_pct > 0) c.rules.push_back("weapon damage");
     if (!m.raw.flat.empty()) c.rules.push_back("skill flat damage");

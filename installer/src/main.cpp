@@ -18,7 +18,7 @@ using ui::tr;
 
 namespace {
 
-constexpr std::string_view kVersion = "1.0.5";
+constexpr std::string_view kVersion = GDC_VERSION;
 
 struct Options {
   bool plain = false, wizard_only = false;
@@ -109,9 +109,7 @@ std::set<std::string> lower_names(const fs::path& folder) {
   std::set<std::string> out;
   std::error_code ec;
   for (const auto& e : fs::directory_iterator(folder, ec)) {
-    std::string n = u8string(e.path().filename());
-    for (char& c : n) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
-    out.insert(n);
+    out.insert(lower(u8string(e.path().filename())));
   }
   return out;
 }

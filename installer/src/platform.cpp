@@ -24,6 +24,17 @@ std::string u8string(const fs::path& p) {
   return std::string(u.begin(), u.end());
 }
 
+std::string lower(std::string_view s) {
+  std::string out(s);
+  for (char& c : out) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+  return out;
+}
+
+std::string trim(std::string_view s) {
+  const auto a = s.find_first_not_of(" \t\n\r\v\f"), b = s.find_last_not_of(" \t\n\r\v\f");
+  return a == std::string_view::npos ? "" : std::string(s.substr(a, b - a + 1));
+}
+
 #ifdef _WIN32
 
 namespace {
@@ -145,10 +156,7 @@ std::optional<bool> game_running() {
   std::error_code ec;
   fs::directory_iterator it("/proc", ec);
   if (ec) return std::nullopt;
-  auto ends_with_exe = [](std::string s) {
-    std::transform(s.begin(), s.end(), s.begin(), [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
-    return s.ends_with("grim dawn.exe");
-  };
+  auto ends_with_exe = [](const std::string& s) { return lower(s).ends_with("grim dawn.exe"); };
   for (const auto& d : it) {
     const std::string pid = d.path().filename().string();
     if (pid.empty() || !std::all_of(pid.begin(), pid.end(), [](unsigned char c) { return std::isdigit(c); })) continue;

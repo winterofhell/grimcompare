@@ -10,6 +10,10 @@ namespace setup {
 std::filesystem::path u8path(std::string_view s);
 std::string u8string(const std::filesystem::path& p);
 
+// ASCII only.
+std::string lower(std::string_view s);
+std::string trim(std::string_view s);
+
 std::optional<std::string> env(const char* name);
 std::filesystem::path home();
 std::filesystem::path exe_dir();

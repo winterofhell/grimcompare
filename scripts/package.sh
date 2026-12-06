@@ -12,8 +12,8 @@ ROOT="$PWD"
 if [[ -z "${IN_NIX_SHELL:-}" ]]; then exec nix-shell "$ROOT/shell.nix" --run "bash '$ROOT/scripts/package.sh'"; fi
 . "$ROOT/scripts/ual.sh"
 
-VERSION="$(sed -n 's/.*kVersion = "\(.*\)".*/\1/p' installer/src/main.cpp)"
-[[ -n "$VERSION" ]] || { echo "package: no kVersion in installer/src/main.cpp" >&2; exit 1; }
+VERSION="$(sed -n 's/^project(GDCompare VERSION \([0-9.]*\) .*/\1/p' CMakeLists.txt)"
+[[ -n "$VERSION" ]] || { echo "package: no project VERSION in CMakeLists.txt" >&2; exit 1; }
 NAME="GrimCompare-$VERSION"
 OUT="$ROOT/dist/$NAME"
 

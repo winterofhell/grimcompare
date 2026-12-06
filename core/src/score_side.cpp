@@ -112,6 +112,7 @@ effects::Rates rates(const snap::Snapshot& s, const std::vector<Skill>& skills, 
 
 std::vector<int> enemy_types(const Settings& p) {
   std::vector<int> t;
+  t.reserve(p.enemy_resist.size());
   for (const auto& [type, _] : p.enemy_resist) t.push_back(type);
   return t;
 }
@@ -328,7 +329,7 @@ Side side(const snap::Snapshot& s, const std::vector<Skill>& skills, const Setti
   const effects::Rates r = side_rates(s, skills, p, db, out, pets, captured);
   out.effects = effects::collect(s, db, r, p.uptime, enemy_types(p));
   std::map<int, double> target = p.enemy_resist;
-  for (auto& [type, r] : target) r += enemy::resist(type, enemy::difficulty(s));
+  for (auto& [type, resist] : target) resist += enemy::resist(type, enemy::difficulty(s));
   out.resist = effects::resist_multipliers(target, out.effects.reductions);
   out.gear = gear(s, db, base);
   out.gear.enemy_da = effects::shred(out.effects.reductions, effects::kEnemyDA);
