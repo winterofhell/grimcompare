@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.0 (2026-12-06)
+
+- Tested on a Windows PC: setup (install, update, build wizard) and the mod in game. No scoring changes.
+- `gdc_calibrate` and `snapsum` find the snapshots in `x64\` as well as `compat/`.
+- Builds and tests now run natively on Windows as well as Linux; the build version comes from one place.
+
 ## 1.0.5 (2026-11-22)
 
 - Engine damage check: each snapshot now records the game's own per-type damage for every learned main skill (the numbers its skill tooltip uses). The passive calibration compares them with the model and logs `PASS DMG` / `FAIL DMG` per skill with the per-type gap in `GDCompare.calibration.txt`; Shift shows `! damage model off: <skill>` when they differ by more than 2%.

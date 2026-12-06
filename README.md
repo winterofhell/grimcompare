@@ -33,8 +33,6 @@ Menus work with the arrow keys: Enter picks the highlighted entry, Esc goes back
 
 **Steam on Linux**: in Steam → Grim Dawn → Properties → Launch Options, put `WINEDLLOVERRIDES="dinput8=n,b" %command%` in front of what is there. If `WINEDLLOVERRIDES` is already set, add `dinput8=n,b` to it with a `;`. Start the game with the "Compatibility Mode" entry (it runs from `compat/`). **Heroic, Lutris**: add the environment variable `WINEDLLOVERRIDES=dinput8=n,b`. **Windows**: nothing else to do.
 
-The Windows setup is tested end to end under Wine but has not been tried on a Windows PC yet. Please report how it goes.
-
 **Antivirus**: `gdcompare-setup.exe`, `GDCompare.asi` and the loader's `dinput8.dll` are not code-signed, and a DLL that loads into a game process looks like a cheat or injector to some scanners, so Windows Defender or another antivirus may flag or quarantine them. Check the zip against the `.sha256` on the Release page, then allow the files (Windows Security → Virus & threat protection → Protection history → Allow, or add the game folder as an exclusion). If you would rather not, build from source (below) or don't use the mod.
 
 ### Build presets
