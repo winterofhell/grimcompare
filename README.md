@@ -18,7 +18,7 @@ Unofficial fan project, not affiliated with or endorsed by Crate Entertainment. 
 
 ## Install
 
-Download `GrimCompare-1.0.5.zip` from [GitHub Releases](https://github.com/winterofhell/grimcompare/releases) or Nexus (the same file) and unzip it anywhere.
+Download the `GrimCompare-<version>.zip` of the latest release from [GitHub Releases](https://github.com/winterofhell/grimcompare/releases) or Nexus (the same file) and unzip it anywhere.
 
 - **Windows**: double-click `install.bat`.
 - **Linux**: double-click `install.sh`, or run `./install.sh` in a terminal.
@@ -64,8 +64,6 @@ Copy into the folder with the `Grim Dawn.exe` you launch (`x64\` on Windows, `co
 
 On Linux, also set the launch options above.
 
-For development, `scripts/deploy.sh` builds and installs into `compat/`, and `scripts/uninstall.sh` removes it again.
-
 ## Usage
 
 - Hover an item to see the score, hold Shift for details.
@@ -76,11 +74,21 @@ For development, `scripts/deploy.sh` builds and installs into `compat/`, and `sc
 
 ## Build
 
-Builds on Linux with `nix-shell`. The adapter is cross-compiled with clang-cl and xwin, setup in [docs/BUILD.md](docs/BUILD.md).
+Every push is built and tested on Windows and Linux in GitHub Actions; details in [docs/BUILD.md](docs/BUILD.md).
+
+On Windows, in a Developer PowerShell for Visual Studio (with its C++ Clang tools, CMake, Ninja and Python 3):
+
+```powershell
+cmake --workflow --preset win           # core, setup, tools and tests
+cmake --workflow --preset win-adapter   # build/win-adapter/adapter/GDCompare.asi
+```
+
+Tests that need the game find it through `GD_DIR` or the same search setup uses, and skip without it.
+
+On Linux, everything runs in `nix-shell`; the adapter is cross-compiled with clang-cl and xwin:
 
 ```sh
 nix-shell --run 'cmake --workflow --preset core'      # core library and tests
-nix-shell --run 'cmake --workflow --preset adapter'   # build/adapter/adapter/GDCompare.asi
 scripts/package.sh                                    # dist/GrimCompare-<version>.zip (both setups, payload)
 tests/e2e/setup_e2e.sh                                # setup end to end: a reflink copy of the game, and Wine
 ```
